@@ -34,14 +34,20 @@ echo   OK - Ollama found.
 echo.
 echo [2/3] Starting Ollama service...
 
-:: Try to start ollama serve in the background.
-:: If it's already running, the command will fail silently which is fine.
-start /B "" ollama serve >nul 2>&1
+:: Start ollama serve in a minimized window.
+:: If it's already running, the new instance will exit on its own.
+start "" /MIN ollama serve
 
-:: Give it a moment to start
-timeout /t 3 /nobreak >nul
+:: Give it a moment to initialize
+timeout /t 4 /nobreak >nul
 
-echo   OK - Ollama service started (or already running).
+:: Verify Ollama is responding
+ollama list >nul 2>&1
+if %ERRORLEVEL% NEQ 0 (
+    echo   WARNING: Ollama may not be responding. Continuing anyway...
+) else (
+    echo   OK - Ollama service is running.
+)
 
 :: ─────────────────────────────────────────────
 :: Step 3: Launch Open WebUI
@@ -52,13 +58,17 @@ echo [3/3] Launching Open WebUI...
 echo.
 echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 echo.
-echo   Open your browser and go to:
+echo   The interface will open in your browser shortly.
 echo.
+echo   If it doesn't, manually open:
 echo       http://localhost:8080
 echo.
 echo   Press Ctrl+C to stop the server.
 echo.
 echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 echo.
+
+:: Auto-open the browser after a short delay (gives Open WebUI time to start)
+start "" cmd /c "timeout /t 5 /nobreak >nul && start http://localhost:8080"
 
 open-webui serve

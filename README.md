@@ -179,7 +179,7 @@ You should see `Python 3.10.x` or higher.
 ### Step 3 — Clone This Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/vision-lab.git
+git clone https://github.com/Souvik-Ghost/vision-lab.git
 cd vision-lab
 ```
 
@@ -257,10 +257,17 @@ You should see both `gemma3:4b` and `gemma-4-vision` listed.
 
 ### Quick Launch (Recommended)
 
-Simply **double-click** the `start.bat` file, or run from terminal:
+**Windows:** Simply **double-click** the `start.bat` file, or run from terminal:
 
 ```bat
 start.bat
+```
+
+**Linux / macOS:**
+
+```bash
+chmod +x start.sh   # first time only
+./start.sh
 ```
 
 This will:
@@ -268,7 +275,7 @@ This will:
 1. Verify Ollama is available
 2. Start the Ollama service in the background
 3. Launch Open WebUI
-4. Display the URL to access the interface
+4. Auto-open your browser to the interface
 
 Then open your browser and navigate to:
 
@@ -320,9 +327,12 @@ ollama create gemma-4-vision -f Modelfile
 ```
 FROM gemma3:4b
 PARAMETER num_ctx 32768
+PARAMETER temperature 0.7
+
+SYSTEM """You are a helpful, accurate, and privacy-focused AI assistant running entirely on the user's local machine. You excel at reasoning, code assistance, document analysis, and image understanding. Always provide clear, well-structured responses."""
 ```
 
-> 💡 You can adjust `num_ctx` to any value (e.g., `8192`, `16384`, `65536`) depending on your available RAM.
+> 💡 You can adjust `num_ctx` to any value (e.g., `8192`, `16384`, `65536`) depending on your available RAM. The `temperature` parameter controls response creativity (0.0 = deterministic, 1.0 = more creative).
 
 ---
 
@@ -473,9 +483,10 @@ pip install open-webui
 vision-lab/
 ├── .gitignore         # Git ignore rules
 ├── README.md          # This file — full project documentation
-├── Modelfile          # Ollama model config (32K context window)
+├── Modelfile          # Ollama model config (32K context, system prompt)
 ├── install.ps1        # Automated setup script (PowerShell)
-└── start.bat          # One-click launcher (Windows)
+├── start.bat          # One-click launcher (Windows)
+└── start.sh           # One-click launcher (Linux / macOS)
 ```
 
 ---

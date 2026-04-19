@@ -33,7 +33,7 @@ function Write-Success {
     Write-Host "  ✅ $Message" -ForegroundColor Green
 }
 
-function Write-Warning {
+function Write-Warn {
     param([string]$Message)
     Write-Host "  ⚠️  $Message" -ForegroundColor Yellow
 }
@@ -60,6 +60,8 @@ Write-Host "║       Gemma 4  ·  Ollama  ·  Open WebUI             ║" -Fore
 Write-Host "║                                                      ║" -ForegroundColor Magenta
 Write-Host "╚══════════════════════════════════════════════════════╝" -ForegroundColor Magenta
 Write-Host ""
+
+$hasErrors = $false
 
 # ─────────────────────────────────────────────
 # Step 1: Check Ollama
@@ -102,7 +104,7 @@ if ($pythonCmd) {
         $major = [int]$versionMatch.Groups[1].Value
         $minor = [int]$versionMatch.Groups[2].Value
         if ($major -lt 3 -or ($major -eq 3 -and $minor -lt 10)) {
-            Write-Warning "Python 3.10+ is recommended. You have $pyVersion."
+            Write-Warn "Python 3.10+ is recommended. You have $pyVersion."
         }
     }
 } else {
@@ -126,7 +128,8 @@ if (-not $SkipOpenWebUI) {
     if ($LASTEXITCODE -eq 0) {
         Write-Success "Open WebUI installed successfully."
     } else {
-        Write-Warning "pip install may have encountered issues. Check output above."
+        Write-Warn "pip install may have encountered issues. Check output above."
+        $hasErrors = $true
     }
 } else {
     Write-Host "  Skipped (flag: -SkipOpenWebUI)" -ForegroundColor DarkGray
@@ -144,7 +147,8 @@ if (-not $SkipModelPull) {
     if ($LASTEXITCODE -eq 0) {
         Write-Success "Gemma 4 model pulled successfully."
     } else {
-        Write-Warning "Model pull may have encountered issues. Check output above."
+        Write-Warn "Model pull may have encountered issues. Check output above."
+        $hasErrors = $true
     }
 } else {
     Write-Host "  Skipped (flag: -SkipModelPull)" -ForegroundColor DarkGray
@@ -164,7 +168,8 @@ if (Test-Path $modelfilePath) {
     if ($LASTEXITCODE -eq 0) {
         Write-Success "Custom model 'gemma-4-vision' created with 32K context window."
     } else {
-        Write-Warning "Model creation may have encountered issues. Check output above."
+        Write-Warn "Model creation may have encountered issues. Check output above."
+        $hasErrors = $true
     }
 } else {
     Write-Failure "Modelfile not found at: $modelfilePath"
@@ -176,17 +181,28 @@ if (Test-Path $modelfilePath) {
 # ─────────────────────────────────────────────
 
 Write-Host ""
-Write-Host "╔══════════════════════════════════════════════════════╗" -ForegroundColor Green
-Write-Host "║                                                      ║" -ForegroundColor Green
-Write-Host "║   ✅  Installation Complete!                         ║" -ForegroundColor Green
-Write-Host "║                                                      ║" -ForegroundColor Green
-Write-Host "║   To start the workstation:                          ║" -ForegroundColor Green
-Write-Host "║     1. Run:  .\start.bat                             ║" -ForegroundColor Green
-Write-Host "║     2. Open: http://localhost:8080                   ║" -ForegroundColor Green
-Write-Host "║                                                      ║" -ForegroundColor Green
-Write-Host "║   Available Models:                                  ║" -ForegroundColor Green
-Write-Host "║     • gemma3:4b          (standard)                  ║" -ForegroundColor Green
-Write-Host "║     • gemma-4-vision     (32K context)               ║" -ForegroundColor Green
-Write-Host "║                                                      ║" -ForegroundColor Green
-Write-Host "╚══════════════════════════════════════════════════════╝" -ForegroundColor Green
+
+if ($hasErrors) {
+    Write-Host "╔══════════════════════════════════════════════════════╗" -ForegroundColor Yellow
+    Write-Host "║                                                      ║" -ForegroundColor Yellow
+    Write-Host "║   ⚠️  Installation completed with warnings.          ║" -ForegroundColor Yellow
+    Write-Host "║   Review the output above for details.               ║" -ForegroundColor Yellow
+    Write-Host "║                                                      ║" -ForegroundColor Yellow
+    Write-Host "╚══════════════════════════════════════════════════════╝" -ForegroundColor Yellow
+} else {
+    Write-Host "╔══════════════════════════════════════════════════════╗" -ForegroundColor Green
+    Write-Host "║                                                      ║" -ForegroundColor Green
+    Write-Host "║   ✅  Installation Complete!                         ║" -ForegroundColor Green
+    Write-Host "║                                                      ║" -ForegroundColor Green
+    Write-Host "║   To start the workstation:                          ║" -ForegroundColor Green
+    Write-Host "║     1. Run:  .\start.bat                             ║" -ForegroundColor Green
+    Write-Host "║     2. Open: http://localhost:8080                   ║" -ForegroundColor Green
+    Write-Host "║                                                      ║" -ForegroundColor Green
+    Write-Host "║   Available Models:                                  ║" -ForegroundColor Green
+    Write-Host "║     • gemma3:4b          (standard)                  ║" -ForegroundColor Green
+    Write-Host "║     • gemma-4-vision     (32K context)               ║" -ForegroundColor Green
+    Write-Host "║                                                      ║" -ForegroundColor Green
+    Write-Host "╚══════════════════════════════════════════════════════╝" -ForegroundColor Green
+}
+
 Write-Host ""
